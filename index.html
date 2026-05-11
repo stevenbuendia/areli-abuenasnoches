@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Buenas Noches, Mi Amor 🌙</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   TOKENS & RESET
+══════════════════════════════════════ */
+:root {
+  --violet-glow:  #6b3fa0;
+  --rose-warm:    #e87c9e;
+  --rose-soft:    #f2a8c0;
+  --rose-pale:    #ffd6e7;
+  --moon-white:   #fff8e7;
+  --text-soft:    #c9b8e8;
+  --glass-bg:     rgba(139,92,200,0.09);
+  --glass-border: rgba(176,132,232,0.22);
+  --glow-violet:  0 0 28px rgba(107,63,160,.55), 0 0 56px rgba(107,63,160,.25);
+  --glow-rose:    0 0 18px rgba(232,124,158,.5);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'Cormorant Garamond',serif;
+  background:#050a18;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ── SKY CANVAS ── */
+#sky-canvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+/* ── LUNA ── */
+.moon {
+  position:fixed;
+  top:clamp(12px,3.5vh,36px);
+  right:clamp(12px,4.5vw,56px);
+  width:clamp(50px,8.5vw,108px);
+  height:clamp(50px,8.5vw,108px);
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff8e7,#ffeaa0 40%,#ffd060 80%);
+  box-shadow:0 0 24px 8px rgba(255,224,102,.4),0 0 60px 22px rgba(255,210,60,.2),0 0 110px 48px rgba(255,190,20,.1);
+  animation:moonPulse 6s ease-in-out infinite;
+  z-index:1;
+}
+.moon::after {
+  content:'';position:absolute;top:12%;left:18%;
+  width:18%;height:18%;border-radius:50%;
+  background:rgba(255,240,180,.35);
+}
+@keyframes moonPulse {
+  0%,100%{box-shadow:0 0 24px 8px rgba(255,224,102,.4),0 0 60px 22px rgba(255,210,60,.2),0 0 110px 48px rgba(255,190,20,.1);}
+  50%    {box-shadow:0 0 40px 16px rgba(255,224,102,.5),0 0 80px 40px rgba(255,210,60,.25),0 0 150px 65px rgba(255,190,20,.15);}
+}
+
+/* ── PAGE WRAPPER ── */
+.page {
+  position:relative;z-index:5;
+  display:flex;flex-direction:column;align-items:center;
+  min-height:100dvh;
+  padding-bottom:clamp(70px,11vh,110px);
+}
+
+/* ── HEADER ── */
+.header {
+  text-align:center;
+  width:100%;
+  padding:clamp(48px,9vh,88px) clamp(16px,4vw,32px) clamp(14px,3vh,28px);
+}
+.header h1 {
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:clamp(1.65rem,5.2vw,3.7rem);
+  color:var(--moon-white);
+  text-shadow:0 0 18px rgba(255,224,102,.4),0 0 36px rgba(255,190,20,.2);
+  letter-spacing:.03em;
+  line-height:1.2;
+  animation:fadeDown 1.4s ease both;
+}
+.header .subtitle {
+  font-style:italic;
+  font-size:clamp(.85rem,2.1vw,1.3rem);
+  color:var(--text-soft);
+  margin-top:clamp(6px,1.5vh,12px);
+  animation:fadeDown 1.4s .35s ease both;
+}
+@keyframes fadeDown {
+  from{opacity:0;transform:translateY(-18px);}
+  to  {opacity:1;transform:translateY(0);}
+}
+
+/* ── CONTADOR ── */
+.counter-wrap {
+  display:flex;justify-content:center;
+  margin-bottom:clamp(14px,3vh,32px);
+  animation:fadeDown 1.4s .6s ease both;
+  padding:0 16px;
+}
+.counter-glass {
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-radius:50px;
+  padding:clamp(7px,1.4vw,11px) clamp(16px,3.5vw,30px);
+  display:flex;align-items:center;gap:clamp(7px,1.4vw,13px);
+  box-shadow:var(--glow-violet);
+  flex-wrap:wrap;justify-content:center;
+}
+.counter-glass .lbl {
+  font-size:clamp(.75rem,1.9vw,.92rem);
+  color:var(--text-soft);letter-spacing:.05em;white-space:nowrap;
+}
+.counter-val {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.15rem,2.8vw,1.45rem);
+  color:var(--rose-soft);font-weight:700;
+  text-shadow:var(--glow-rose);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  min-width:1.1em;text-align:center;
+}
+.counter-val.bump{transform:scale(1.45);}
+
+/* ══════════════════════════════════════
+   JARDÍN — grid responsivo puro CSS
+   móvil ≤480 → 2 cols
+   481-767 → 4 cols
+   768+ → 4 cols (más grandes)
+══════════════════════════════════════ */
+#garden {
+  width:100%;
+  max-width:860px;
+  padding:0 clamp(10px,3.5vw,44px) clamp(16px,4vh,38px);
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:clamp(24px,4vh,44px) clamp(10px,3vw,28px);
+  align-items:end;
+  justify-items:center;
+}
+@media(min-width:480px){
+  #garden{grid-template-columns:repeat(4,1fr);}
+}
+@media(min-width:900px){
+  #garden{max-width:860px;gap:44px 32px;}
+}
+
+/* ── FLOR ── */
+.flower-wrap {
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  padding:4px;
+}
+
+/* ── MENSAJE FLOTANTE ── */
+.flower-msg {
+  position:absolute;
+  bottom:calc(100% + 13px);
+  left:50%;
+  transform:translateX(-50%) translateY(8px);
+  background:rgba(8,3,22,.9);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-radius:14px;
+  padding:clamp(7px,1.8vw,12px) clamp(11px,2.8vw,18px);
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:clamp(.68rem,1.7vw,.92rem);
+  color:var(--rose-pale);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .36s ease,transform .36s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 6px 26px rgba(0,0,0,.55),var(--glow-rose);
+  z-index:30;
+  /* no overflow en móvil */
+  max-width:min(200px,65vw);
+  white-space:normal;
+  text-align:center;
+  line-height:1.32;
+}
+.flower-msg::after {
+  content:'';position:absolute;
+  bottom:-7px;left:50%;transform:translateX(-50%);
+  width:12px;height:7px;
+  background:rgba(8,3,22,.9);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+}
+/* centrado por defecto */
+.flower-wrap:hover .flower-msg,
+.flower-wrap.active .flower-msg{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Flores columna izquierda: tooltip anclado a la izquierda */
+.flower-wrap.edge-l .flower-msg{
+  left:0;transform:translateX(0) translateY(8px);
+}
+.flower-wrap.edge-l .flower-msg::after{left:18px;transform:none;}
+.flower-wrap.edge-l:hover .flower-msg,
+.flower-wrap.edge-l.active .flower-msg{transform:translateX(0) translateY(0);}
+
+/* Flores columna derecha: tooltip anclado a la derecha */
+.flower-wrap.edge-r .flower-msg{
+  left:auto;right:0;transform:translateX(0) translateY(8px);
+}
+.flower-wrap.edge-r .flower-msg::after{left:auto;right:18px;transform:none;}
+.flower-wrap.edge-r:hover .flower-msg,
+.flower-wrap.edge-r.active .flower-msg{transform:translateX(0) translateY(0);}
+
+/* ── SVG FLOR ── */
+.flower-svg {
+  width:clamp(52px,11vw,88px);
+  height:clamp(52px,11vw,88px);
+  transition:filter .3s ease,transform .3s ease;
+  filter:drop-shadow(0 0 5px rgba(176,132,232,.3));
+  display:block;
+}
+.flower-wrap:hover .flower-svg,
+.flower-wrap.active .flower-svg{
+  filter:drop-shadow(0 0 13px rgba(232,124,158,.8)) drop-shadow(0 0 24px rgba(176,132,232,.5));
+  transform:scale(1.1);
+}
+
+/* ── PÉTALOS SVG ── */
+.petal{transform-origin:50% 100%;transition:transform .55s cubic-bezier(.34,1.56,.64,1);}
+.flower-wrap:not(.bloomed) .petal{transform:scale(.25);opacity:.4;}
+.flower-wrap.bloomed .petal       {transform:scale(1);opacity:1;}
+
+/* ── TALLO ── */
+.stem{
+  width:3px;
+  background:linear-gradient(to bottom,#4a7c59,#2d5a3d);
+  border-radius:4px;
+  height:clamp(28px,5vw,60px);
+  box-shadow:0 0 5px rgba(74,124,89,.35);
+  margin-top:-2px;
+}
+
+/* ══════════════════════════════════════
+   OVERLAY FINAL
+══════════════════════════════════════ */
+.final-overlay {
+  position:fixed;inset:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(5,10,24,.93);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  opacity:0;pointer-events:none;
+  transition:opacity .7s ease;
+  padding:clamp(14px,4vw,28px);
+  overflow-y:auto;
+}
+.final-overlay.show{opacity:1;pointer-events:all;}
+.final-card {
+  background:linear-gradient(135deg,rgba(107,63,160,.18),rgba(232,124,158,.12));
+  border:1px solid rgba(176,132,232,.35);
+  border-radius:clamp(16px,2.8vw,26px);
+  padding:clamp(26px,4.5vw,54px) clamp(20px,4.5vw,54px);
+  max-width:480px;width:100%;
+  text-align:center;
+  box-shadow:0 0 50px rgba(107,63,160,.3),0 0 100px rgba(232,124,158,.15),inset 0 1px 0 rgba(255,255,255,.08);
+  transform:scale(.88);
+  transition:transform .75s cubic-bezier(.34,1.56,.64,1);
+}
+.final-overlay.show .final-card{transform:scale(1);}
+.final-emoji{
+  font-size:clamp(2rem,6.5vw,3.6rem);display:block;
+  margin-bottom:clamp(10px,2vh,16px);
+  animation:floatEmoji 3s ease-in-out infinite;
+}
+@keyframes floatEmoji{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+.final-card h2{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(1.3rem,3.8vw,2.1rem);color:var(--moon-white);
+  text-shadow:0 0 18px rgba(255,224,102,.4);
+  margin-bottom:clamp(10px,2vh,16px);line-height:1.3;
+}
+.final-card p{
+  font-size:clamp(.88rem,2.1vw,1.18rem);
+  color:var(--text-soft);line-height:1.7;
+  margin-bottom:clamp(6px,1.2vh,10px);
+}
+.final-hearts{
+  font-size:clamp(1.1rem,3.5vw,1.55rem);
+  margin-top:clamp(12px,2.2vh,18px);
+  animation:heartbeat 1.5s ease-in-out infinite;
+}
+@keyframes heartbeat{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
+.close-btn{
+  margin-top:clamp(16px,3vh,26px);
+  background:linear-gradient(135deg,var(--violet-glow),var(--rose-warm));
+  border:none;border-radius:50px;
+  padding:clamp(9px,1.7vw,13px) clamp(22px,4.5vw,40px);
+  color:#fff;font-family:'Cormorant Garamond',serif;
+  font-size:clamp(.95rem,2.1vw,1.12rem);
+  cursor:pointer;touch-action:manipulation;
+  box-shadow:0 4px 18px rgba(107,63,160,.4);
+  transition:transform .26s ease,box-shadow .26s ease;
+}
+.close-btn:hover,.close-btn:active{transform:scale(1.06);box-shadow:0 6px 28px rgba(232,124,158,.5);}
+
+/* ══════════════════════════════════════
+   BOTÓN MÚSICA
+══════════════════════════════════════ */
+.music-btn {
+  position:fixed;
+  bottom:clamp(14px,3.5vh,30px);
+  left:clamp(14px,3.5vw,30px);
+  z-index:50;
+  background:var(--glass-bg);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-radius:50%;
+  width:clamp(42px,8.5vw,54px);
+  height:clamp(42px,8.5vw,54px);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;touch-action:manipulation;
+  box-shadow:var(--glow-violet);
+  transition:transform .26s ease,box-shadow .26s ease;
+  font-size:clamp(1.05rem,2.8vw,1.4rem);
+  animation:fadeDown 1.4s 1s ease both;
+}
+.music-btn:hover{transform:scale(1.12);box-shadow:0 0 34px rgba(107,63,160,.7);}
+.music-btn.playing{animation:musicSpin 3s linear infinite;}
+@keyframes musicSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+
+/* ── PÉTALOS FLOTANTES ── */
+.floating-petal{
+  position:fixed;pointer-events:none;z-index:2;
+  border-radius:50% 10% 50% 10%;opacity:0;
+  animation:petalFall linear infinite;
+}
+@keyframes petalFall{
+  0%  {transform:translateY(-10vh) rotate(0deg);opacity:0;}
+  10% {opacity:.65;}
+  85% {opacity:.4;}
+  100%{transform:translateY(108vh) rotate(680deg) translateX(32px);opacity:0;}
+}
+
+/* ── LUCIÉRNAGAS ── */
+.firefly{position:fixed;border-radius:50%;pointer-events:none;z-index:3;}
+</style>
+</head>
+<body>
+
+<canvas id="sky-canvas"></canvas>
+<div class="moon"></div>
+
+<div class="page">
+  <header class="header">
+    <h1>Buenas Noches, Mi Areliña 🌙</h1>
+    <p class="subtitle">Toca cada flor y descubre un mensaje especial para ti</p>
+  </header>
+
+  <div class="counter-wrap">
+    <div class="counter-glass">
+      <span class="lbl">🌸 Flores descubiertas:</span>
+      <span class="counter-val" id="counter">0</span>
+      <span class="lbl" id="counter-total">/ 8</span>
+    </div>
+  </div>
+
+  <div id="garden"></div>
+</div>
+
+<!-- Overlay final -->
+<div class="final-overlay" id="finalOverlay">
+  <div class="final-card">
+    <span class="final-emoji">🌙</span>
+    <h2>Encontraste todas las flores 🌸</h2>
+    <p>Cada una guarda algo bonito de ti,</p>
+    <p>porque incluso en los días difíciles,<br>
+    sigues siendo alguien muy especial para mí.</p>
+    <p>Gracias por seguir aquí,<br>
+    por permitirme ir reconstruyendo esto contigo ✨</p>
+
+<p><em>Descansa tranquila, preciosa 🌙</em></p>
+    <div class="final-hearts">💖 ✨ 💜</div>
+    <button class="close-btn" onclick="closeOverlay()">Cerrar y soñar 🌙</button>
+  </div>
+</div>
+
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()" aria-label="Música">🎵</button>
+
+<script>
+/* CONFIG */
+const MESSAGES=[
+    "Descansa tranquila 🌙",
+    "Gracias por seguir aquí 💜",
+    "Quiero hacerlo bien contigo ✨",
+    "Buenas noches, preciosa 🤍",
+    "Voy despacio, pero contigo 🌸",
+    "Gracias por confiar otra vez 💫",
+    "Te sigo eligiendo 🌷",
+    "Espero darte paz, no dudas 🌙"
+
+];
+const PETAL_COLORS=[
+  ["#e87c9e","#f2a8c0"],["#b084e8","#d4a8f4"],
+  ["#ff9cc8","#ffcce4"],["#c084fc","#e9d5ff"],
+  ["#f472b6","#fbcfe8"],["#a78bfa","#ddd6fe"],
+  ["#fb7185","#fecdd3"],["#e879f9","#f5d0fe"],
+];
+let discovered=0,total=MESSAGES.length;
+let audioCtx=null,musicPlaying=false,gainNode=null,chordInterval=null,reverbDone=false;
+
+/* CANVAS */
+const canvas=document.getElementById('sky-canvas');
+const ctx=canvas.getContext('2d');
+let stars=[],W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();
+window.addEventListener('resize',()=>{resize();initStars();});
+function initStars(){
+  stars=[];
+  const n=Math.floor(W*H/2800);
+  for(let i=0;i<n;i++) stars.push({x:Math.random()*W,y:Math.random()*H*.75,
+    r:Math.random()*1.5+.3,da:(Math.random()-.5)*.013,tw:Math.random()*Math.PI*2});
+}
+initStars();
+function drawSky(){
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#03071e');g.addColorStop(.4,'#0a1628');
+  g.addColorStop(.75,'#150a2a');g.addColorStop(1,'#0d0620');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const n1=ctx.createRadialGradient(W*.3,H*.2,0,W*.3,H*.2,W*.38);
+  n1.addColorStop(0,'rgba(107,63,160,.08)');n1.addColorStop(1,'transparent');
+  ctx.fillStyle=n1;ctx.fillRect(0,0,W,H);
+  const n2=ctx.createRadialGradient(W*.72,H*.32,0,W*.72,H*.32,W*.28);
+  n2.addColorStop(0,'rgba(232,124,158,.05)');n2.addColorStop(1,'transparent');
+  ctx.fillStyle=n2;ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{
+    s.tw+=s.da;
+    const a=.38+.55*(Math.sin(s.tw)*.5+.5);
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,248,230,${a})`;ctx.fill();
+    if(s.r>1.1){
+      ctx.strokeStyle=`rgba(255,248,230,${a*.38})`;ctx.lineWidth=.5;
+      ctx.beginPath();
+      ctx.moveTo(s.x-s.r*3,s.y);ctx.lineTo(s.x+s.r*3,s.y);
+      ctx.moveTo(s.x,s.y-s.r*3);ctx.lineTo(s.x,s.y+s.r*3);
+      ctx.stroke();
+    }
+  });
+  requestAnimationFrame(drawSky);
+}
+drawSky();
+
+/* LUCIÉRNAGAS */
+function createFirefly(){
+  const el=document.createElement('div');
+  el.className='firefly';
+  const sz=Math.random()*4+2;
+  const hue=Math.random()>.5?'260,80%,80%':'320,70%,80%';
+  el.style.cssText=`width:${sz}px;height:${sz}px;background:hsl(${hue});
+    box-shadow:0 0 ${sz*3}px hsl(${hue}),0 0 ${sz*6}px hsl(${hue.replace('80%','40%')});
+    left:${Math.random()*97}vw;top:${Math.random()*80}vh;`;
+  document.body.appendChild(el);
+  let x=parseFloat(el.style.left),y=parseFloat(el.style.top);
+  let vx=(Math.random()-.5)*.14,vy=(Math.random()-.5)*.1;
+  let life=0,max=270+Math.random()*360,op=0;
+  function mv(){
+    life++;if(life>max){el.remove();return;}
+    if(life<60)op=Math.min(1,op+.02);
+    if(life>max-60)op=Math.max(0,op-.02);
+    vx+=(Math.random()-.5)*.04;vy+=(Math.random()-.5)*.03;
+    vx=Math.max(-.3,Math.min(.3,vx));vy=Math.max(-.2,Math.min(.2,vy));
+    x+=vx;y+=vy;
+    el.style.left=x+'vw';el.style.top=y+'vh';
+    el.style.opacity=(Math.sin(life*.08)*.4+.6)*op;
+    requestAnimationFrame(mv);
+  }
+  mv();
+}
+for(let i=0;i<16;i++)setTimeout(createFirefly,i*300);
+setInterval(()=>{if(document.querySelectorAll('.firefly').length<18)createFirefly();},1300);
+
+/* PÉTALOS FLOTANTES */
+function createPetal(){
+  const el=document.createElement('div');
+  el.className='floating-petal';
+  const [c1,c2]=PETAL_COLORS[Math.floor(Math.random()*PETAL_COLORS.length)];
+  const sz=Math.random()*11+5,dur=Math.random()*10+9,delay=Math.random()*7;
+  el.style.cssText=`width:${sz}px;height:${sz*.6}px;
+    background:linear-gradient(135deg,${c1},${c2});
+    left:${Math.random()*100}vw;
+    animation-duration:${dur}s;animation-delay:${delay}s;opacity:0;`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),(dur+delay+2)*1000);
+}
+for(let i=0;i<14;i++)createPetal();
+setInterval(createPetal,2600);
+
+/* FLORES SVG */
+function makePath(angle,rx,ry,cx,cy){
+  const r=angle*Math.PI/180,r90=(angle+90)*Math.PI/180;
+  const tx=cx+Math.cos(r)*ry*1.9,ty=cy+Math.sin(r)*ry*1.9;
+  const c1x=cx+Math.cos(r)*ry*.8+Math.cos(r90)*rx*.9;
+  const c1y=cy+Math.sin(r)*ry*.8+Math.sin(r90)*rx*.9;
+  const c2x=cx+Math.cos(r)*ry*.8-Math.cos(r90)*rx*.9;
+  const c2y=cy+Math.sin(r)*ry*.8-Math.sin(r90)*rx*.9;
+  return `M${cx} ${cy} Q${c1x} ${c1y} ${tx} ${ty} Q${c2x} ${c2y} ${cx} ${cy}Z`;
+}
+function buildSVG(idx){
+  const [c1,c2]=PETAL_COLORS[idx%PETAL_COLORS.length];
+  const n=6+(idx%3);
+  const petals=Array.from({length:n},(_,i)=>
+    `<path class="petal" d="${makePath((360/n)*i-90,8,14,50,50)}"
+      fill="url(#pg${idx})" stroke="rgba(255,255,255,.15)" stroke-width=".5"
+      style="transform-origin:50px 50px;transition-delay:${i*.05}s"/>`
+  ).join('');
+  return `<svg class="flower-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="pg${idx}" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="${c2}" stop-opacity=".9"/>
+        <stop offset="100%" stop-color="${c1}" stop-opacity=".7"/>
+      </radialGradient>
+      <radialGradient id="cg${idx}" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff8e7"/>
+        <stop offset="100%" stop-color="#ffd060"/>
+      </radialGradient>
+    </defs>
+    ${petals}
+    <circle cx="50" cy="50" r="10" fill="url(#cg${idx})" stroke="rgba(255,200,80,.4)" stroke-width="1"/>
+    <circle cx="50" cy="50" r="5" fill="rgba(255,248,200,.9)"/>
+  </svg>`;
+}
+
+/* JARDÍN */
+const garden=document.getElementById('garden');
+const counterEl=document.getElementById('counter');
+document.getElementById('counter-total').textContent=`/ ${total}`;
+
+/* Determina columna en grid de 2 o 4 columnas según viewport */
+function getEdgeClass(i){
+  const cols=window.innerWidth<480?2:4;
+  const col=i%cols;
+  if(col===0) return 'edge-l';
+  if(col===cols-1) return 'edge-r';
+  return '';
+}
+
+MESSAGES.forEach((msg,i)=>{
+  const wrap=document.createElement('div');
+  wrap.className='flower-wrap';
+  const edge=getEdgeClass(i);
+  if(edge) wrap.classList.add(edge);
+
+  const msgEl=document.createElement('div');
+  msgEl.className='flower-msg';
+  msgEl.textContent=msg;
+
+  const flDiv=document.createElement('div');
+  flDiv.innerHTML=buildSVG(i);
+
+  const stem=document.createElement('div');
+  stem.className='stem';
+
+  wrap.append(msgEl,flDiv,stem);
+  garden.appendChild(wrap);
+
+  function bloom(){
+    if(!wrap.classList.contains('bloomed')){
+      wrap.classList.add('bloomed');
+      discovered++;
+      counterEl.textContent=discovered;
+      counterEl.classList.add('bump');
+      setTimeout(()=>counterEl.classList.remove('bump'),420);
+      if(discovered===total)
+        setTimeout(()=>document.getElementById('finalOverlay').classList.add('show'),1200);
+      spawnBurst(wrap);
+    }
+    wrap.classList.add('active');
+  }
+  function unbloom(){wrap.classList.remove('active');}
+
+  wrap.addEventListener('mouseenter',bloom);
+  wrap.addEventListener('mouseleave',unbloom);
+  wrap.addEventListener('touchstart',e=>{e.preventDefault();bloom();},{passive:false});
+  wrap.addEventListener('touchend',()=>setTimeout(unbloom,1900));
+});
+
+/* Reajustar clases edge al cambiar orientación */
+window.addEventListener('resize',()=>{
+  document.querySelectorAll('.flower-wrap').forEach((wrap,i)=>{
+    wrap.classList.remove('edge-l','edge-r');
+    const edge=getEdgeClass(i);
+    if(edge) wrap.classList.add(edge);
+  });
+});
+
+/* Burst de pétalos */
+function spawnBurst(wrap){
+  const r=wrap.getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const [c1,c2]=PETAL_COLORS[Math.floor(Math.random()*PETAL_COLORS.length)];
+  for(let i=0;i<8;i++){
+    const p=document.createElement('div');
+    const sz=Math.random()*8+4;
+    const ang=(Math.PI*2/8)*i+Math.random()*.5;
+    const dist=36+Math.random()*46;
+    p.style.cssText=`position:fixed;width:${sz}px;height:${sz*.6}px;
+      background:linear-gradient(135deg,${c1},${c2});
+      border-radius:50% 10% 50% 10%;left:${cx}px;top:${cy}px;
+      pointer-events:none;z-index:99;
+      transition:transform .8s cubic-bezier(.2,.6,.2,1),opacity .8s ease;opacity:1;`;
+    document.body.appendChild(p);
+    requestAnimationFrame(()=>{
+      p.style.transform=`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) rotate(${Math.random()*360}deg) scale(0)`;
+      p.style.opacity='0';
+    });
+    setTimeout(()=>p.remove(),900);
+  }
+}
+
+/* OVERLAY FINAL */
+function closeOverlay(){document.getElementById('finalOverlay').classList.remove('show');}
+
+/* MÚSICA */
+function getAC(){
+  if(!audioCtx){
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    gainNode=audioCtx.createGain();
+    gainNode.gain.setValueAtTime(0,audioCtx.currentTime);
+    gainNode.connect(audioCtx.destination);
+  }
+  return audioCtx;
+}
+const CHORDS=[
+  [246.94,293.66,369.99,440.00],[220.00,261.63,329.63,392.00],
+  [196.00,246.94,293.66,369.99],[174.61,220.00,261.63,329.63],
+];
+let chordIdx=0;
+function playNote(freq,t,dur,vol){
+  const ac=getAC();
+  const osc=ac.createOscillator(),env=ac.createGain(),flt=ac.createBiquadFilter();
+  osc.type='sine';osc.frequency.setValueAtTime(freq,t);
+  flt.type='lowpass';flt.frequency.value=800;flt.Q.value=.5;
+  env.gain.setValueAtTime(0,t);
+  env.gain.linearRampToValueAtTime(vol,t+.3);
+  env.gain.exponentialRampToValueAtTime(.001,t+dur);
+  osc.connect(flt);flt.connect(env);env.connect(gainNode);
+  osc.start(t);osc.stop(t+dur+.1);
+}
+function addReverb(){
+  if(reverbDone)return;reverbDone=true;
+  const ac=getAC(),conv=ac.createConvolver();
+  const len=ac.sampleRate*2.4,buf=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);}
+  conv.buffer=buf;gainNode.disconnect();gainNode.connect(conv);conv.connect(ac.destination);
+}
+function playChord(){
+  const ac=getAC(),t=ac.currentTime;
+  CHORDS[chordIdx%CHORDS.length].forEach((f,i)=>{playNote(f*.5,t+i*.06,3.5,.06);playNote(f,t+i*.06,3.5,.04);});
+  chordIdx++;
+}
+function toggleMusic(){
+  const btn=document.getElementById('musicBtn');
+  if(!musicPlaying){
+    const ac=getAC();ac.resume();
+    gainNode.gain.cancelScheduledValues(ac.currentTime);
+    gainNode.gain.linearRampToValueAtTime(.7,ac.currentTime+1);
+    addReverb();playChord();
+    chordInterval=setInterval(playChord,4000);
+    btn.textContent='🎶';btn.classList.add('playing');musicPlaying=true;
+  }else{
+    gainNode.gain.linearRampToValueAtTime(0,getAC().currentTime+1.5);
+    clearInterval(chordInterval);
+    btn.textContent='🎵';btn.classList.remove('playing');musicPlaying=false;
+  }
+}
+
+/* LLUVIA DE EMOJIS */
+const EMOJIS=['💖','💙','✨','🌸','💫','🌙'];
+setTimeout(()=>{
+  for(let i=0;i<6;i++)setTimeout(()=>{
+    const h=document.createElement('div');
+    h.style.cssText=`position:fixed;font-size:${Math.random()*14+9}px;
+      left:${Math.random()*86+6}vw;top:-6vh;pointer-events:none;z-index:4;
+      animation:petalFall ${Math.random()*5+7}s linear forwards;opacity:0;`;
+    h.textContent=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+    document.body.appendChild(h);setTimeout(()=>h.remove(),14000);
+  },i*420);
+},1800);
+</script>
+</body>
+</html>
